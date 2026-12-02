@@ -1,7 +1,7 @@
 # Apache Kafka (KRaft, single combined broker/controller for development) and Kafbat UI.
 services:
   kafka:
-    image: apache/kafka:4.1.1
+    image: mirror-docker.runflare.com/apache/kafka:4.1.1
     hostname: kafka
     environment:
       CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   kafka-ui:
-    image: ghcr.io/kafbat/kafka-ui:v1.5.1
+    image: mirror-docker.runflare.com/kafbat/kafka-ui:v1.5.1
     ports:
       - "127.0.0.1:${KAFKA_UI_HOST_PORT:-8080}:8080"
     environment:

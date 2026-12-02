@@ -77,7 +77,7 @@ app/
   consumer/             main (worker loop), events, values, batch, offsets
 docker/Dockerfile       the single Python image (API, consumer, migrations); build context is the repo root
 docker_compose/         kafka.yml clickhouse.yml debezium.yml services.yml
-infrastructure/         debezium/Dockerfile (Kafka Connect + Debezium + Oracle JDBC)
+docker/Dockerfile.debezium  Kafka Connect + Debezium + Oracle JDBC
 migrations/             Alembic env and revisions
 scripts/demo.sh         reproducible end-to-end demo
 scripts/enable_cdc.sh   enable LogMiner CDC for all tables of an Oracle database (connection at the top)
@@ -314,7 +314,7 @@ ssh -N -L 1521:db-server.internal:1521 you@bastion.example.com
 # Kubernetes
 kubectl port-forward svc/oracle 1521:1521 -n databases
 # A Docker container without published ports
-docker run --rm -p 127.0.0.1:1521:1521 --network <its network> alpine/socat TCP-LISTEN:1521,fork TCP:<container>:1521
+docker run --rm -p 127.0.0.1:1521:1521 --network <its network> mirror-docker.runflare.com/alpine/socat TCP-LISTEN:1521,fork TCP:<container>:1521
 ```
 
 Leave the command running. The database is then reachable at `localhost:1521`.
@@ -325,7 +325,7 @@ Leave the command running. The database is then reachable at `localhost:1521`.
 # sqlplus installed locally
 sqlplus 'sys/"<password>"@//localhost:1521/MYPDB as sysdba'
 # no Oracle client: use the sqlplus in the Oracle image
-docker run --rm -it --network host --entrypoint sqlplus gvenzl/oracle-free:23.26.3-slim 'sys/"<password>"@//localhost:1521/MYPDB as sysdba'
+docker run --rm -it --network host --entrypoint sqlplus mirror-docker.runflare.com/gvenzl/oracle-free:23.26.3-slim 'sys/"<password>"@//localhost:1521/MYPDB as sysdba'
 ```
 
 GUI tools (DBeaver, SQL Developer, DataGrip) use the same settings:
@@ -353,10 +353,10 @@ The root `docker-compose.yml` only includes the four modules:
 |---|---|
 | `docker_compose/kafka.yml` | `kafka` (Apache Kafka 4.1.1, KRaft, single broker/controller), `kafka-ui` (Kafbat UI v1.5.1) |
 | `docker_compose/clickhouse.yml` | `clickhouse` (25.8.12.129) with volume and health check |
-| `docker_compose/debezium.yml` | `debezium`: Kafka Connect distributed workers, built from `quay.io/debezium/connect:3.7.1.Final` plus the Oracle JDBC driver `ojdbc11 23.26.0.0.0` (checksum-verified) |
+| `docker_compose/debezium.yml` | `debezium`: Kafka Connect distributed workers, built from `mirror-docker.runflare.com/debezium/connect:3.7.1.Final` plus the Oracle JDBC driver `ojdbc11 23.26.0.0.0` (checksum-verified) |
 | `docker_compose/services.yml` | `postgres` (16.10), `migrate` (one-shot `alembic upgrade head`), `api`, `consumer` |
 
-The Oracle databases used for the demo and tests are not part of the product stack: `tests/demo/docker-compose.yml` (`oracle`, PDB `ORCLPDB1`, port 1521) and `tests/playground/docker-compose.yml` (`playground-oracle`, PDB `PLAYPDB`, port 1522), both `gvenzl/oracle-free:23.26.3-slim`. They join the stack's network, so start the stack first.
+The Oracle databases used for the demo and tests are not part of the product stack: `tests/demo/docker-compose.yml` (`oracle`, PDB `ORCLPDB1`, port 1521) and `tests/playground/docker-compose.yml` (`playground-oracle`, PDB `PLAYPDB`, port 1522), both `mirror-docker.runflare.com/gvenzl/oracle-free:23.26.3-slim`. They join the stack's network, so start the stack first.
 
 ```bash
 docker compose up -d --build                 # start (migrations run before api/consumer)

@@ -6,7 +6,7 @@ name: cdc-my-oracle
 
 services:
   my-oracle:
-    image: gvenzl/oracle-free:23.26.3-slim
+    image: mirror-docker.runflare.com/gvenzl/oracle-free:23.26.3-slim
     container_name: my-oracle   # fixed name so "docker exec -i my-oracle ..." works (single instance)
     environment:
       ORACLE_PASSWORD: MySys_2026   # SYS/SYSTEM password

@@ -11,7 +11,7 @@ CDC_USER="C##DBZUSER"
 CDC_PASSWORD="DbzCdc_2026"
 
 if command -v sqlplus >/dev/null; then SQLPLUS=(sqlplus -s -L /nolog)
-else SQLPLUS=(docker run --rm -i --network host --entrypoint sqlplus gvenzl/oracle-free:23.26.3-slim -s -L /nolog); fi
+else SQLPLUS=(docker run --rm -i --network host --entrypoint sqlplus mirror-docker.runflare.com/gvenzl/oracle-free:23.26.3-slim -s -L /nolog); fi
 
 say()  { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 fail() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }

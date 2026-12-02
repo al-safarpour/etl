@@ -6,7 +6,7 @@ name: cdc-playground
 
 services:
   playground-oracle:
-    image: gvenzl/oracle-free:23.26.3-slim
+    image: mirror-docker.runflare.com/gvenzl/oracle-free:23.26.3-slim
     environment:
       ORACLE_PASSWORD: PlaySys_2026        # SYS/SYSTEM password
       ORACLE_DATABASE: PLAYPDB             # pluggable database created on first start

@@ -9,7 +9,7 @@ x-app: &app
 
 services:
   postgres:
-    image: postgres:16.10-alpine
+    image: mirror-docker.runflare.com/library/postgres:16.10-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-replication}
       POSTGRES_USER: ${POSTGRES_USER:-replication}

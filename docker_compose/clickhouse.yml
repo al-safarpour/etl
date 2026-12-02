@@ -1,7 +1,7 @@
 # The single, globally configured ClickHouse destination shared by all pipelines.
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:25.8.12.129
+    image: mirror-docker.runflare.com/clickhouse/clickhouse-server:25.8.12.129
     environment:
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:?set CLICKHOUSE_USER in .env}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}

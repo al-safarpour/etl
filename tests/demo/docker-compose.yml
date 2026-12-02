@@ -7,7 +7,7 @@ name: cdc-demo
 
 services:
   oracle:
-    image: gvenzl/oracle-free:23.26.3-slim
+    image: mirror-docker.runflare.com/gvenzl/oracle-free:23.26.3-slim
     environment:
       ORACLE_PASSWORD: ${DEMO_ORACLE_SYS_PASSWORD:-DemoSys_2026}
       ORACLE_DATABASE: ORCLPDB1

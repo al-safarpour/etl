@@ -3,7 +3,8 @@
 services:
   debezium:
     build:
-      context: ../infrastructure/debezium
+      context: ../docker
+      dockerfile: Dockerfile.debezium
     image: etl-pipeline-manager/debezium:3.7.1
     environment:
       BOOTSTRAP_SERVERS: kafka:9092
