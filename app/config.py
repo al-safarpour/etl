@@ -35,6 +35,14 @@ class Settings(BaseSettings):
     clickhouse_user: str = "replication"
     clickhouse_password: SecretStr
     clickhouse_secure: bool = False
+    # Read-only account used by the MCP query server (app/mcp_server.py).
+    clickhouse_readonly_user: str = "mcp_readonly"
+    clickhouse_readonly_password: SecretStr | None = None
+
+    # HS256 secret for the MCP server's bearer JWTs. Generate with: openssl rand -base64 48
+    mcp_jwt_secret: SecretStr | None = None
+    mcp_jwt_audience: str = "clickhouse-mcp"
+    mcp_max_rows: int = 1000
 
     consumer_batch_size: int = 10_000
     consumer_flush_interval_seconds: float = 1.0

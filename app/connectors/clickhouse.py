@@ -14,11 +14,13 @@ from app.schema_management import ddl
 logger = logging.getLogger(__name__)
 
 
-def new_client() -> Client:
+def new_client(username: str | None = None, password: str | None = None) -> Client:
+    """Client for the admin account, or for the given credentials."""
     s = get_settings()
     return clickhouse_connect.get_client(
-        host=s.clickhouse_host, port=s.clickhouse_port, username=s.clickhouse_user,
-        password=s.clickhouse_password.get_secret_value(), secure=s.clickhouse_secure,
+        host=s.clickhouse_host, port=s.clickhouse_port, username=username or s.clickhouse_user,
+        password=password if username else s.clickhouse_password.get_secret_value(),
+        secure=s.clickhouse_secure,
         connect_timeout=10, send_receive_timeout=120,
     )
 

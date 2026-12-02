@@ -100,12 +100,27 @@ cp .env.example .env
 # replace every placeholder, e.g.:
 sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/; \
         s/^CLICKHOUSE_PASSWORD=.*/CLICKHOUSE_PASSWORD=$(openssl rand -hex 16)/; \
+        s/^CLICKHOUSE_READONLY_PASSWORD=.*/CLICKHOUSE_READONLY_PASSWORD=$(openssl rand -hex 16)/; \
+        s/^MCP_JWT_SECRET=.*/MCP_JWT_SECRET=$(openssl rand -hex 32)/; \
         s/^API_KEY=.*/API_KEY=$(openssl rand -hex 24)/; \
         s/^ENCRYPTION_KEY=.*/ENCRYPTION_KEY=$(openssl rand -base64 32 | tr '+\/' '-_')/" .env
 
 docker compose up -d --build          # everything except the demo Oracle
 open http://localhost:8000/docs       # Swagger / OpenAPI
 ```
+
+All accounts come from `.env`: the ClickHouse admin and Postgres users are created by their images, and the
+read-only `CLICKHOUSE_READONLY_USER` (used by the MCP server) is created/updated by the `mcp` service (as the
+ClickHouse admin) every time it starts.
+
+**MCP server (read-only ClickHouse queries)** at `http://localhost:${MCP_HOST_PORT}/mcp`, JWT-protected:
+
+```bash
+TOKEN=$(docker compose exec -T mcp python -m app.mcp_server token --sub alice --days 30)
+claude mcp add --transport http clickhouse http://localhost:8020/mcp --header "Authorization: Bearer $TOKEN"
+```
+
+Rotating `MCP_JWT_SECRET` (then `docker compose up -d mcp`) revokes every token.
 
 Full demo with a disposable Oracle Free database:
 
@@ -282,7 +297,7 @@ Clean up with `curl -s "${H[@]}" -X DELETE "$API/pipelines/$PID"` and `docker co
 ```bash
 scripts/clean_up.sh                 # lists what will be deleted, asks, then deletes all API, Kafka, ClickHouse and Oracle data
 scripts/clean_up.sh --yes           # without the question
-scripts/clean_up.sh --start --yes   # full reset: delete everything, then start the stack and all test Oracles again, empty
+scripts/clean_up.sh --start --yes   # full reset: delete everything, then start the stack again, empty (no Oracle)
 ```
 
 Docker images are kept, so the next `docker compose up -d --build` starts quickly.

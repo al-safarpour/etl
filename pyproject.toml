@@ -16,6 +16,8 @@ dependencies = [
     "clickhouse-connect==1.13.0",
     "cryptography==50.0.2",
     "prometheus-client==0.26.0",
+    "mcp==2.3.0",
+    "pyjwt==2.15.1",
 ]
 
 [project.optional-dependencies]

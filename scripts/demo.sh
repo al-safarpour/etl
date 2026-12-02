@@ -15,6 +15,8 @@ if [ ! -f .env ]; then
   say "Creating .env with random secrets"
   sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" \
       -e "s/^CLICKHOUSE_PASSWORD=.*/CLICKHOUSE_PASSWORD=$(openssl rand -hex 16)/" \
+      -e "s/^CLICKHOUSE_READONLY_PASSWORD=.*/CLICKHOUSE_READONLY_PASSWORD=$(openssl rand -hex 16)/" \
+      -e "s/^MCP_JWT_SECRET=.*/MCP_JWT_SECRET=$(openssl rand -hex 32)/" \
       -e "s/^API_KEY=.*/API_KEY=$(openssl rand -hex 24)/" \
       -e "s/^ENCRYPTION_KEY=.*/ENCRYPTION_KEY=$(openssl rand -base64 32 | tr '+/' '-_')/" .env.example > .env
 fi

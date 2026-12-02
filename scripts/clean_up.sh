@@ -67,14 +67,10 @@ fi
 
 if [ "$START" = yes ]; then
   echo "Starting everything again with empty data..."
-  docker compose --progress quiet up -d --build
-  for file in "${TEST_ORACLES[@]}"; do
-    docker compose -f "$file" --progress quiet up -d
-  done
+  docker compose --progress quiet up -d --build  # Oracle is not started: demo.sh / run_playground.sh start their own
   set -a; . ./.env; set +a
   until curl -fs "http://localhost:${API_HOST_PORT:-8000}/ready" >/dev/null 2>&1; do sleep 3; done
-  printf '\033[1;32mThe stack is running with empty data. The test Oracles are initialising (first start takes a few\n'
-  printf 'minutes; the demo and playground ones enable CDC by themselves, my-oracle starts without CDC).\033[0m\n'
+  printf '\033[1;32mThe stack is running with empty data. Start an Oracle with scripts/demo.sh or tests/playground/run_playground.sh.\033[0m\n'
 else
   echo "Start again with: scripts/clean_up.sh --start, docker compose up -d --build, scripts/demo.sh or tests/playground/run_playground.sh"
 fi

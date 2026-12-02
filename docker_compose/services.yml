@@ -68,5 +68,15 @@ services:
       clickhouse:
         condition: service_healthy
 
+  # Read-only ClickHouse query server for MCP clients. Creates/updates the read-only account on start. Auth: Bearer JWT (python -m app.mcp_server token --sub NAME).
+  mcp:
+    <<: *app
+    command: ["python", "-m", "app.mcp_server"]
+    ports:
+      - "127.0.0.1:${MCP_HOST_PORT:-8020}:8000"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+
 volumes:
   postgres_data:
