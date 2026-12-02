@@ -1,0 +1,10 @@
+.git
+.env
+logs
+tests
+**/__pycache__
+**/*.pyc
+.venv
+.pytest_cache
+docker_compose
+infrastructure

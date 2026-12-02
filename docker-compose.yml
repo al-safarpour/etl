@@ -1,0 +1,6 @@
+name: etl-pipeline-manager
+include:
+  - docker_compose/kafka.yml
+  - docker_compose/clickhouse.yml
+  - docker_compose/debezium.yml
+  - docker_compose/services.yml

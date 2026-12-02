@@ -1,0 +1,37 @@
+# Kafka Connect workers in distributed mode with the Debezium Oracle connector.
+# Scale with: docker compose up -d --scale debezium=3   (no host ports, no container_name)
+services:
+  debezium:
+    build:
+      context: ../infrastructure/debezium
+    image: etl-pipeline-manager/debezium:3.7.1
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: replication-connect
+      # Shared Connect infrastructure topics (exempt from the pipeline namespace convention).
+      CONFIG_STORAGE_TOPIC: _connect_configs
+      OFFSET_STORAGE_TOPIC: _connect_offsets
+      STATUS_STORAGE_TOPIC: _connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_FLUSH_INTERVAL_MS: 10000
+      # Oracle passwords are resolved from files written by the API: ${dir:/secrets/<connector>:password}
+      CONNECT_CONFIG_PROVIDERS: dir
+      CONNECT_CONFIG_PROVIDERS_DIR_CLASS: org.apache.kafka.common.config.provider.DirectoryConfigProvider
+      CONNECT_CONFIG_PROVIDERS_DIR_PARAM_ALLOWED_PATHS: /secrets
+    volumes:
+      - connect_secrets:/secrets:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8083/connectors >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  connect_secrets:

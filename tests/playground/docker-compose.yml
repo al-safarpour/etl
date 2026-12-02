@@ -1,0 +1,35 @@
+# Playground Oracle database (separate from the demo one): Oracle Free with PDB PLAYPDB, CDC enabled
+# on first start (ARCHIVELOG, supplemental logging, C##DBZUSER) and the SHOP.ORDERS table.
+# It joins the main stack's network so the API and Debezium reach it as "playground-oracle".
+#   docker compose -f tests/playground/docker-compose.yml up -d     (main stack must be running)
+name: cdc-playground
+
+services:
+  playground-oracle:
+    image: gvenzl/oracle-free:23.26.3-slim
+    environment:
+      ORACLE_PASSWORD: PlaySys_2026        # SYS/SYSTEM password
+      ORACLE_DATABASE: PLAYPDB             # pluggable database created on first start
+      DEMO_PDB: PLAYPDB
+      DEMO_SAMPLE_SQL: /opt/cdc-scripts/shop.sql
+    ports:
+      - "127.0.0.1:${PLAYGROUND_ORACLE_PORT:-1522}:1521"
+    volumes:
+      - playground_oracle_data:/opt/oracle/oradata
+      - ./oracle/demo_init.sh:/container-entrypoint-initdb.d/01_cdc_init.sh:ro
+      - ./oracle:/opt/cdc-scripts:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
+    restart: unless-stopped
+
+networks:
+  default:
+    name: etl-pipeline-manager_default
+    external: true
+
+volumes:
+  playground_oracle_data:

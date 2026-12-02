@@ -1,0 +1,34 @@
+# Demo Oracle database used by scripts/demo.sh and the integration tests (not part of the product stack).
+# Oracle Free with PDB ORCLPDB1; on first start it enables CDC (ARCHIVELOG, supplemental logging,
+# C##DBZUSER) and loads the HR/SALES sample schemas. Joins the main stack's network as "oracle".
+#   docker compose up -d --build                                  (main stack first: it owns the network)
+#   docker compose -f tests/demo/docker-compose.yml up -d
+name: cdc-demo
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23.26.3-slim
+    environment:
+      ORACLE_PASSWORD: ${DEMO_ORACLE_SYS_PASSWORD:-DemoSys_2026}
+      ORACLE_DATABASE: ORCLPDB1
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ../playground/oracle/demo_init.sh:/container-entrypoint-initdb.d/01_demo_init.sh:ro
+      - ../playground/oracle:/opt/cdc-scripts:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
+    restart: unless-stopped
+
+networks:
+  default:
+    name: etl-pipeline-manager_default
+    external: true
+
+volumes:
+  oracle_data:

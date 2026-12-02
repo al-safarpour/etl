@@ -1,0 +1,29 @@
+-- Sample application schema for tests/oracle: user APP and table APP.CUSTOMERS with 3 rows. Safe to re-run.
+-- Run as SYSDBA inside the PDB:
+--   { echo "ALTER SESSION SET CONTAINER = MYPDB;"; cat tests/oracle/app_schema.sql; } | docker exec -i my-oracle sqlplus -s / as sysdba
+-- Later changes to the table must be made as APP (password App_2026): Debezium ignores DDL issued by SYS.
+
+WHENEVER SQLERROR EXIT FAILURE
+DECLARE n NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO n FROM DBA_USERS WHERE USERNAME = 'APP';
+  IF n = 0 THEN
+    EXECUTE IMMEDIATE 'CREATE USER APP IDENTIFIED BY "App_2026" QUOTA UNLIMITED ON USERS';
+    EXECUTE IMMEDIATE 'GRANT CREATE SESSION, CREATE TABLE TO APP';
+  END IF;
+  SELECT COUNT(*) INTO n FROM DBA_TABLES WHERE OWNER = 'APP' AND TABLE_NAME = 'CUSTOMERS';
+  IF n = 0 THEN
+    EXECUTE IMMEDIATE 'CREATE TABLE APP.CUSTOMERS (
+        CUSTOMER_ID NUMBER(10,0) PRIMARY KEY,
+        FULL_NAME   VARCHAR2(100) NOT NULL,
+        EMAIL       VARCHAR2(200),
+        BALANCE     NUMBER(12,2),
+        CREATED_AT  TIMESTAMP(6))';
+    EXECUTE IMMEDIATE q'[INSERT INTO APP.CUSTOMERS VALUES (1, 'Alice Smith', 'alice@example.com', 1500.00, SYSTIMESTAMP)]';
+    EXECUTE IMMEDIATE q'[INSERT INTO APP.CUSTOMERS VALUES (2, 'Bob Jones', 'bob@example.com', 320.50, SYSTIMESTAMP)]';
+    EXECUTE IMMEDIATE q'[INSERT INTO APP.CUSTOMERS VALUES (3, 'Carol White', NULL, 0.00, SYSTIMESTAMP)]';
+    COMMIT;
+  END IF;
+END;
+/
+SELECT COUNT(*) AS CUSTOMERS_ROWS FROM APP.CUSTOMERS;

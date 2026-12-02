@@ -1,0 +1,32 @@
+# A plain Oracle Free database with CDC NOT enabled, for practising scripts/enable_cdc.sh.
+# PDB MYPDB, host port 1523. Joins the main stack's network, so the API reaches it as "my-oracle".
+#   docker compose up -d                                   (main stack first: it owns the network)
+#   docker compose -f tests/oracle/docker-compose.yml up -d
+name: cdc-my-oracle
+
+services:
+  my-oracle:
+    image: gvenzl/oracle-free:23.26.3-slim
+    container_name: my-oracle   # fixed name so "docker exec -i my-oracle ..." works (single instance)
+    environment:
+      ORACLE_PASSWORD: MySys_2026   # SYS/SYSTEM password
+      ORACLE_DATABASE: MYPDB        # pluggable database created on first start
+    ports:
+      - "127.0.0.1:${MY_ORACLE_PORT:-1523}:1521"
+    volumes:
+      - my_oracle_data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
+    restart: unless-stopped
+
+networks:
+  default:
+    name: etl-pipeline-manager_default
+    external: true
+
+volumes:
+  my_oracle_data:
